@@ -2408,12 +2408,11 @@ final class LiquidGlassInstaller {
                 // (stretch + pad) every 5th frame (~80ms) until it is
                 // found, and so PDD cannot put the short pages back on a
                 // layout pass either. After the first successful pass the
-                // setters are no-ops. A newly switched-to page is stretched
-                // within ~80ms of appearing.
+                // setters are no-ops.
                 if (LiquidGlassModule.app() == HostApp.PDD) {
-                    if (++sPddExpandFrame % 5 == 0) {
-                        ViewGroup pgr = sPagerRef.get();
-                        if (pgr != null) {
+                    ViewGroup pgr = sPagerRef.get();
+                    if (pgr != null) {
+                        if (++sPddExpandFrame % 5 == 0) {
                             extendPagesToBottom(pgr);
                         }
                     }
@@ -2424,9 +2423,14 @@ final class LiquidGlassInstaller {
                 // Unselected tabs read grey from the app; recolour them to
                 // the theme colour (black in light mode, white in dark) on
                 // a slow throttle, since the app re-applies its own grey
-                // whenever it changes the selection.
+                // whenever it changes the selection. The tab-content
+                // centring rides the same throttle: a badge that only
+                // appears after install (unread count arriving late) never
+                // got the centring translation, so it sat low against the
+                // already-shifted icon. Re-running here catches it.
                 if (++sTabColourFrame % 30 == 0) {
                     applyUnselectedTabColours(tabRow);
+                    centerPddTabContent(tabRow);
                 }
                 int sel = visibleTabSelection(tabRow);
                 if (sel >= 0 && sel != sLastIndex) {
